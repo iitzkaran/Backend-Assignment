@@ -34,11 +34,11 @@ public class CourseSearchService {
 
         Criteria criteria = new Criteria();
 
-        // 🔎 Full-text search
+        // 🔎 Full-text search WITH FUZZY SUPPORT
         if (keyword != null && !keyword.isBlank()) {
             criteria = criteria.and(
-                    new Criteria("title").matches(keyword)
-                            .or(new Criteria("description").matches(keyword))
+                    new Criteria("title").expression(keyword + "~")
+                            .or(new Criteria("description").expression(keyword + "~"))
             );
         }
 
@@ -78,10 +78,8 @@ public class CourseSearchService {
         CriteriaQuery query = new CriteriaQuery(criteria);
         query.setPageable(PageRequest.of(page, size));
 
-        // ⭐ Sorting logic (assignment requirement)
-
+        // ⭐ Sorting logic
         if (sort == null || sort.equalsIgnoreCase("upcoming")) {
-            // Default sort → soonest upcoming session first
             query.addSort(Sort.by(Sort.Direction.ASC, "nextSessionDate"));
         }
         else if (sort.equalsIgnoreCase("priceAsc")) {
